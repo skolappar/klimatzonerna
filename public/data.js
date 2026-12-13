@@ -8,7 +8,7 @@
   const ZONER = {
     polar: {
       namn: 'Polartrakterna',
-      fakta: 'Kallt hela året och marken är täckt av is och snö. Solen står lågt på himlen. Här lever isbjörnen, sälen och pingvinen.',
+      fakta: 'Kallt hela året och marken är täckt av is och snö. Solen står lågt på himlen. Isbjörnen lever vid Nordpolen och pingvinen vid Sydpolen, och sälen finns vid båda.',
       djur: 'isbjörnen'
     },
     tundra: {
@@ -48,6 +48,8 @@
     }
   };
 
+  const VAXTER = ['granen', 'eken', 'olivträdet', 'akacieträdet', 'kaktusen'];   // växer, inte lever
+
   const ZONORD = ['polar', 'tundra', 'taiga', 'lovskog', 'medelhav', 'savann', 'oken', 'regnskog'];
 
   /* ---------- en sak (djur eller växt) som hör hemma i EN zon, för nivå 2 ---------- */
@@ -75,8 +77,8 @@
     { niva: 1, typ: 'scen', zon: 'regnskog' },
 
     /* Nivå 2 – koppla en sak till sin zon */
-    { niva: 2, typ: 'varelse', zon: 'polar', sak: 'isbjörnen' },
-    { niva: 2, typ: 'varelse', zon: 'tundra', sak: 'renen' },
+    { niva: 2, typ: 'varelse', zon: 'polar', sak: 'isbjörnen', inte: ['tundra'] },   // isbjörnar går också på tundran vid kusten
+    { niva: 2, typ: 'varelse', zon: 'tundra', sak: 'renen', inte: ['taiga'] },   // renar betar i skogen på vintern: taigan vore också rätt
     { niva: 2, typ: 'varelse', zon: 'lovskog', sak: 'eken' },
     { niva: 2, typ: 'varelse', zon: 'medelhav', sak: 'olivträdet' },
     { niva: 2, typ: 'varelse', zon: 'oken', sak: 'kaktusen' },
@@ -102,7 +104,11 @@
   /* ---------- de tre svarskorten: rätt zon + två grannar, i skiftande ordning ---------- */
   function svarKort(u) {
     const k = ZONORD.indexOf(u.zon);
-    const picks = [k, (k + 1) % 8, (k + 3) % 8];
+    const picks = [k];                 // grannen och zonen tre steg bort – utom zoner där saken också lever (u.inte)
+    for (const d of [1, 3, 2, 4, 5, 6, 7]) {
+      const z = (k + d) % 8;
+      if (picks.length < 3 && !(u.inte || []).includes(ZONORD[z])) picks.push(z);
+    }
     const rot = k % 3;
     const ordnade = [picks[rot % 3], picks[(rot + 1) % 3], picks[(rot + 2) % 3]];
     return ordnade.map((i) => ZONER[ZONORD[i]].namn);
@@ -111,7 +117,7 @@
   /* ---------- frågan som skrivs och läses upp ---------- */
   function fragaText(u) {
     if (u.typ === 'scen') return 'Vilken klimatzon är det här?';
-    if (u.typ === 'varelse') return 'I vilken klimatzon lever ' + u.sak + '?';
+    if (u.typ === 'varelse') return 'I vilken klimatzon ' + (VAXTER.includes(u.sak) ? 'växer ' : 'lever ') + u.sak + '?';
     return u.beskrivning;
   }
 
